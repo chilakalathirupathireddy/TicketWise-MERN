@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import app from '../src/app.js';
 import User from '../src/models/User.js';
 import Ticket from '../src/models/Ticket.js';
+import { env } from '../src/config/env.js';
 
 const tok = {}; const ids = {};
 const api = () => request(app);
@@ -105,6 +106,34 @@ test('AI endpoints: analyze / reply / summarize work (demo mode) and are staff-o
   assert.match(sm.body.summary, /Issue:/);
   const t = await Ticket.findById(ids.t1); // persisted in MongoDB
   assert.equal(t.suggestedReply, rp.body.reply); assert.equal(t.aiSummary, sm.body.summary);
+});
+
+// Regression: when the LLM returns empty/whitespace content, /ai/reply and
+// /ai/summarize must return the demo fallback text and must never persist
+// an empty suggestedReply/aiSummary. env is restored and fetch unmocked so
+// later tests (including the state asserted below) are unaffected.
+test('empty LLM response: API returns demo fallback and never persists blank AI fields', async () => {
+  const realFetch = globalThis.fetch;
+  env.aiApiKey = 'sk-test';
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ content: [{ type: 'text', text: '   ' }] }) });
+  let rp; let sm;
+  try {
+    rp = await api().post('/api/ai/reply').set(auth('agent')).send({ ticketId: ids.t1 });
+    assert.equal(rp.status, 200); assert.equal(rp.body.mode, 'demo'); assert.ok(rp.body.reply.trim().length > 0);
+    sm = await api().post('/api/ai/summarize').set(auth('agent')).send({ ticketId: ids.t1 });
+    assert.equal(sm.status, 200); assert.equal(sm.body.mode, 'demo'); assert.match(sm.body.summary, /Issue:/);
+  } finally {
+    globalThis.fetch = realFetch;
+    env.aiApiKey = ''; // back to forced demo mode for the rest of the suite
+  }
+  const t = await Ticket.findById(ids.t1);
+  assert.ok(t.suggestedReply.trim().length > 0, 'suggestedReply must not be blank after empty LLM response');
+  assert.ok(t.aiSummary.trim().length > 0, 'aiSummary must not be blank after empty LLM response');
+  // What was persisted must be exactly the fallback text the endpoints returned.
+  // (Not compared against the previously stored value: the deterministic demo
+  // fallback can legitimately regenerate identical text.)
+  assert.equal(t.suggestedReply, rp.body.reply);
+  assert.equal(t.aiSummary, sm.body.summary);
 });
 
 test('duplicate detection warns without merging or deleting', async () => {

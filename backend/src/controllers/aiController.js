@@ -28,6 +28,9 @@ export const analyze = asyncHandler(async (req, res) => {
 export const reply = asyncHandler(async (req, res) => {
   const ticket = await loadTicket(req.user, req.body.ticketId);
   const result = await generateReply(ticket, await history(ticket), req.user.name);
+  // Defense in depth: never persist or return an empty draft (the service
+  // already falls back to demo mode on empty LLM output).
+  if (!result.reply?.trim()) throw new ApiError(502, 'AI service returned an empty reply. Please try again.');
   ticket.suggestedReply = result.reply;
   await ticket.save();
   res.json({ success: true, reply: result.reply, mode: result.mode, fallbackReason: result.fallbackReason });
@@ -36,6 +39,7 @@ export const reply = asyncHandler(async (req, res) => {
 export const summarize = asyncHandler(async (req, res) => {
   const ticket = await loadTicket(req.user, req.body.ticketId);
   const result = await summarizeTicket(ticket, await history(ticket));
+  if (!result.summary?.trim()) throw new ApiError(502, 'AI service returned an empty summary. Please try again.');
   ticket.aiSummary = result.summary;
   await ticket.save();
   res.json({ success: true, summary: result.summary, mode: result.mode, fallbackReason: result.fallbackReason });

@@ -1,12 +1,14 @@
-﻿# TicketWise â€“ AI-Powered Support Ticket Management System
+﻿# TicketWise – AI-Powered Support Ticket Management System
 
 **Developed by:** Thirupathi Reddy Chilakala
 
-TicketWise is a full-stack MERN application designed to simplify customer support operations using AI-assisted ticket management. Customers can submit and track support tickets, agents can manage assigned tickets and communicate with customers, and administrators can manage users, assign tickets, and monitor support performance.
+TicketWise is a full-stack MERN application designed to simplify customer support operations using AI-assisted ticket management.
+
+Customers can submit and track support tickets, agents can manage assigned tickets and communicate with customers, and administrators can manage users, assign tickets, and monitor support performance.
 
 The application includes AI-assisted ticket categorization, priority detection, sentiment analysis, suggested replies, conversation summaries, and duplicate-ticket detection.
 
-AI outputs are suggestions and can be reviewed or overridden by support agents.
+AI outputs are suggestions that can be reviewed, edited, or overridden by support agents.
 
 ---
 
@@ -15,7 +17,7 @@ AI outputs are suggestions and can be reviewed or overridden by support agents.
 ### Customer
 - Register and securely log in.
 - Create new support tickets.
-- Automatically receive AI-based ticket categorization and priority suggestions.
+- Receive AI-assisted ticket categorization and priority suggestions.
 - Track ticket status and priority.
 - View ticket conversations and reply to agents.
 - Close their own tickets.
@@ -47,7 +49,7 @@ AI outputs are suggestions and can be reviewed or overridden by support agents.
 - AI-generated reply suggestions.
 - Conversation summarization.
 - Duplicate-ticket detection.
-- AI fallback mode when an external AI provider is unavailable.
+- Automatic fallback to demo mode when an external AI request fails or produces invalid output.
 
 ---
 
@@ -89,84 +91,86 @@ The following screenshots demonstrate the application's interface and functional
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React.js, Vite, Tailwind CSS |
+| Frontend | React 19, Vite, Tailwind CSS |
 | Routing | React Router |
 | API Communication | Axios |
 | Backend | Node.js, Express.js |
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt |
 | Validation | Express Validator |
-| AI Integration | Anthropic API / OpenAI-compatible API |
+| AI Integration | Google Gemini through OpenAI-compatible API; Anthropic API also supported |
 | Charts | Recharts |
 | Icons | Lucide React |
 | Testing | Node.js Test Runner, Supertest |
-| Development Tools | VS Code, Code0 |
+| Development Tools | Visual Studio Code, Code0 |
 
 ---
 
 ## 4. Project Architecture
 
+The application follows a modular frontend and backend structure.
+
 ```text
 TicketWise/
-â”‚
-â”œâ”€â”€ backend/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ config/
-â”‚   â”‚   â”‚   â”œâ”€â”€ db.js
-â”‚   â”‚   â”‚   â””â”€â”€ env.js
-â”‚   â”‚   â”‚
-â”‚   â”‚   â”œâ”€â”€ controllers/
-â”‚   â”‚   â”‚   â”œâ”€â”€ authController.js
-â”‚   â”‚   â”‚   â”œâ”€â”€ ticketController.js
-â”‚   â”‚   â”‚   â”œâ”€â”€ messageController.js
-â”‚   â”‚   â”‚   â”œâ”€â”€ aiController.js
-â”‚   â”‚   â”‚   â”œâ”€â”€ dashboardController.js
-â”‚   â”‚   â”‚   â””â”€â”€ adminController.js
-â”‚   â”‚   â”‚
-â”‚   â”‚   â”œâ”€â”€ middleware/
-â”‚   â”‚   â”œâ”€â”€ models/
-â”‚   â”‚   â”‚   â”œâ”€â”€ User.js
-â”‚   â”‚   â”‚   â”œâ”€â”€ Ticket.js
-â”‚   â”‚   â”‚   â”œâ”€â”€ Message.js
-â”‚   â”‚   â”‚   â””â”€â”€ Counter.js
-â”‚   â”‚   â”‚
-â”‚   â”‚   â”œâ”€â”€ routes/
-â”‚   â”‚   â”œâ”€â”€ services/
-â”‚   â”‚   â”‚   â”œâ”€â”€ aiService.js
-â”‚   â”‚   â”‚   â””â”€â”€ similarity.js
-â”‚   â”‚   â”‚
-â”‚   â”‚   â”œâ”€â”€ utils/
-â”‚   â”‚   â”œâ”€â”€ app.js
-â”‚   â”‚   â””â”€â”€ server.js
-â”‚   â”‚
-â”‚   â”œâ”€â”€ scripts/
-â”‚   â”‚   â””â”€â”€ seed.js
-â”‚   â”‚
-â”‚   â”œâ”€â”€ tests/
-â”‚   â”‚   â”œâ”€â”€ api.test.js
-â”‚   â”‚   â”œâ”€â”€ llm.test.js
-â”‚   â”‚   â””â”€â”€ setup.js
-â”‚   â”‚
-â”‚   â””â”€â”€ .env.example
-â”‚
-â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ src/
-â”‚   â”‚   â”œâ”€â”€ assets/
-â”‚   â”‚   â”œâ”€â”€ components/
-â”‚   â”‚   â”œâ”€â”€ context/
-â”‚   â”‚   â”œâ”€â”€ hooks/
-â”‚   â”‚   â”œâ”€â”€ pages/
-â”‚   â”‚   â”œâ”€â”€ services/
-â”‚   â”‚   â””â”€â”€ App.jsx
-â”‚   â”‚
-â”‚   â””â”€â”€ .env.example
-â”‚
-â”œâ”€â”€ docs/
-â”‚   â””â”€â”€ screenshots/
-â”‚
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ package.json
-â””â”€â”€ README.md
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── db.js
+│   │   │   └── env.js
+│   │   │
+│   │   ├── controllers/
+│   │   │   ├── authController.js
+│   │   │   ├── ticketController.js
+│   │   │   ├── messageController.js
+│   │   │   ├── aiController.js
+│   │   │   ├── dashboardController.js
+│   │   │   └── adminController.js
+│   │   │
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   │   ├── User.js
+│   │   │   ├── Ticket.js
+│   │   │   ├── Message.js
+│   │   │   └── Counter.js
+│   │   │
+│   │   ├── routes/
+│   │   ├── services/
+│   │   │   ├── aiService.js
+│   │   │   └── similarity.js
+│   │   │
+│   │   ├── utils/
+│   │   ├── app.js
+│   │   └── server.js
+│   │
+│   ├── scripts/
+│   │   └── seed.js
+│   │
+│   ├── tests/
+│   │   ├── api.test.js
+│   │   ├── llm.test.js
+│   │   ├── unit.test.js
+│   │   └── setup.js
+│   │
+│   └── .env.example
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── contexts/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   └── App.jsx
+│   │
+│   └── .env.example
+│
+├── docs/
+│   └── screenshots/
+│
+├── .gitignore
+├── package.json
+└── README.md
 ```
 
 ### Application Workflow
@@ -174,7 +178,7 @@ TicketWise/
 1. A customer registers and logs in.
 2. The customer creates a support ticket.
 3. The backend processes the ticket and performs AI-assisted classification.
-4. The ticket receives a category, priority, and sentiment.
+4. The ticket receives suggested category, priority, and sentiment values.
 5. An administrator assigns the ticket to an agent.
 6. The agent reviews the ticket and responds to the customer.
 7. The customer can view the response and continue the conversation.
@@ -188,7 +192,7 @@ Access permissions are enforced on the backend using JWT authentication and role
 - **Agent:** Can access tickets assigned to them.
 - **Admin:** Can access and manage all tickets.
 
-Unauthorized ticket access is restricted by backend authorization checks.
+Unauthorized ticket access is restricted through backend authorization checks.
 
 ---
 
@@ -198,7 +202,7 @@ Unauthorized ticket access is restricted by backend authorization checks.
 
 Install the following before running the project:
 
-- Node.js 18 or later.
+- Node.js 20.19+ (or a compatible newer release).
 - npm.
 - MongoDB Atlas account or local MongoDB installation.
 - Git.
@@ -207,8 +211,8 @@ Install the following before running the project:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd ticketwise
+git clone https://github.com/chilakalathirupathireddy/TicketWise-MERN.git
+cd TicketWise-MERN
 ```
 
 ### Step 2: Install Dependencies
@@ -217,7 +221,7 @@ cd ticketwise
 npm run install:all
 ```
 
-This installs the dependencies for both frontend and backend.
+This installs the dependencies for both the frontend and backend.
 
 ### Step 3: Configure Backend Environment Variables
 
@@ -241,10 +245,10 @@ MONGODB_URI=your_mongodb_connection_string
 JWT_SECRET=your_long_random_secret
 JWT_EXPIRES_IN=7d
 
-AI_PROVIDER=anthropic
-AI_API_KEY=
-AI_MODEL=claude-sonnet-5-5
-AI_BASE_URL=https://api.openai.com/v1
+AI_PROVIDER=openai
+AI_API_KEY=your_google_ai_studio_api_key
+AI_MODEL=gemini-3.5-flash-lite
+AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
 ```
 
 **Environment variable descriptions**
@@ -260,11 +264,15 @@ AI_BASE_URL=https://api.openai.com/v1
 | AI_PROVIDER | AI provider selection |
 | AI_API_KEY | External AI provider API key |
 | AI_MODEL | AI model name |
-| AI_BASE_URL | OpenAI-compatible API base URL |
+| AI_BASE_URL | AI provider API base URL |
 
-For MongoDB Atlas, replace the connection string with your own Atlas connection string.
+For MongoDB Atlas, replace the database connection string with your own Atlas connection string.
 
-For security, never upload `.env` files or API keys to GitHub.
+For Google Gemini, create an API key through Google AI Studio and configure it in `AI_API_KEY`.
+
+TicketWise also supports the Anthropic Messages API. The provider, model, and API key can be configured through the environment variables.
+
+**Security:** Never upload `.env` files, API keys, database passwords, or JWT secrets to GitHub.
 
 ### Step 4: Configure Frontend
 
@@ -278,9 +286,7 @@ The optional `frontend/.env.example` contains the `VITE_API_URL` setting for dep
 npm run seed
 ```
 
-This creates demo accounts and sample support tickets.
-
-The seed script creates six demo users and 28 sample tickets.
+This creates six demo accounts and 28 sample support tickets.
 
 ### Step 6: Start the Backend
 
@@ -310,7 +316,7 @@ Frontend URL:
 http://localhost:5173
 ```
 
-If port 5173 is already occupied, Vite may automatically select another available port.
+If port 5173 is already occupied, Vite may automatically select another available port. Use the URL printed in the terminal.
 
 ---
 
@@ -329,7 +335,7 @@ Run the seed command before using these accounts.
 
 **Note:** These credentials are intended only for demonstration purposes. Do not use them in a real production deployment.
 
-The seed script marks generated users and tickets with `isDemo=true`. It can replace existing demo records when executed again.
+The seed script marks generated users and tickets with `isDemo=true`. Running the seed script again can replace existing demo records.
 
 ---
 
@@ -337,10 +343,10 @@ The seed script marks generated users and tickets with `isDemo=true`. It can rep
 
 TicketWise supports two AI integration options:
 
-1. Anthropic Messages API.
-2. OpenAI-compatible API providers.
+1. Google Gemini through its OpenAI-compatible API.
+2. Anthropic Messages API.
 
-All AI integration logic is maintained in:
+The AI integration logic is maintained in:
 
 ```text
 backend/src/services/aiService.js
@@ -350,10 +356,10 @@ backend/src/services/aiService.js
 
 When a customer creates a ticket, the backend processes the ticket and generates suggestions for:
 
-- Category
-- Priority
-- Sentiment
-- Classification explanation
+- Category.
+- Priority.
+- Sentiment.
+- Classification explanation.
 
 ### AI Reply Suggestions
 
@@ -365,11 +371,11 @@ Generated responses are placed in the reply editor so that agents can review and
 
 The AI service can summarize customer conversations to help agents understand the issue quickly.
 
-### Demo Mode
+### Demo Mode and Fallback
 
 When no AI API key is configured, the application uses built-in keyword-based rules.
 
-The application also falls back to demo mode if an external AI request fails or produces invalid output.
+The application also falls back to demo mode if an external AI request fails or produces empty or invalid output.
 
 Demo mode is not a live language model. Its classifications are heuristic suggestions and may not always be accurate.
 
@@ -433,9 +439,9 @@ The backend exposes REST APIs under `/api`.
 
 ### API Response Format
 
-Successful API responses follow a consistent JSON response structure.
+Successful API responses use a consistent JSON response structure, while errors return a failure response with an appropriate message.
 
-Authentication uses:
+Authentication uses a JWT bearer token:
 
 ```http
 Authorization: Bearer <JWT_TOKEN>
@@ -445,7 +451,7 @@ Authorization: Bearer <JWT_TOKEN>
 
 ## 9. Testing and Validation
 
-TicketWise includes automated backend tests using Node.js Test Runner and Supertest.
+TicketWise includes automated backend tests using the Node.js built-in Test Runner and Supertest.
 
 ### Run Automated Tests
 
@@ -464,32 +470,37 @@ The automated tests cover:
 - Customer and agent messaging.
 - Ticket status transitions.
 - AI classification and AI endpoints.
-- Duplicate ticket detection.
+- Duplicate-ticket detection.
 - Dashboard statistics.
 - Search, filtering, sorting, and pagination.
 - Admin user management.
 - Error handling and invalid requests.
 - AI provider response parsing and fallback behavior.
+- Empty AI response handling.
 
 ### Verified Test Results
 
+The latest verified backend test run completed successfully:
+
 ```text
-Tests:       23
-Passed:      23
+Tests:       26
+Passed:      26
 Failed:      0
 Cancelled:   0
 Skipped:     0
 ```
 
-The automated tests were successfully executed using a dedicated MongoDB test database.
+The automated tests were executed using a dedicated MongoDB test database. Keep the test database separate from the demo or production database because the test setup clears its database during test execution.
 
 ### Frontend Build Verification
+
+Run:
 
 ```bash
 npm run build
 ```
 
-The Vite production build completed successfully.
+The Vite production build completed successfully during project validation.
 
 ### Manual Application Validation
 
@@ -503,13 +514,14 @@ The following workflows were manually checked in the browser:
 - Ticket assignment.
 - Customer-agent conversations.
 - Ticket management.
+- AI classification using the configured Gemini integration.
 
 ---
 
 ## 10. Known Limitations
 
 - AI classification in demo mode is keyword-based and may produce inaccurate results.
-- Live AI provider output quality requires testing with a valid API key.
+- Live AI provider output quality depends on the configured model and API availability.
 - JWT tokens are stored in localStorage.
 - Email verification and password reset functionality are not included.
 - Agents can only access tickets assigned to them.
@@ -520,43 +532,81 @@ The following workflows were manually checked in the browser:
 
 ---
 
-## 11. AI-Assisted Development â€“ Code0
+## 11. AI-Assisted Development – Code0
 
-Code0 is part of the required AI-assisted development workflow for this assessment.
+Code0 was used as part of the AI-assisted development workflow for the TicketWise assessment.
 
-The following five development activities describe the areas in which Code0 should be used and verified during the project development process.
+The following activities describe actual areas where Code0 assisted with project review, implementation, debugging, and validation.
 
-### Activity 1: MERN Project Architecture and Setup
+### Activity 1: MERN Project Architecture Review
 
-**Development Task:** Use Code0 to review the TicketWise requirements and help organize the MERN application architecture, including frontend, backend, database configuration, and API communication.
+**Development Task:**
 
-**Verification Evidence:** Record the Code0 interaction, review the generated project structure, and verify that the frontend and backend start successfully.
+Used Code0 to review the TicketWise MERN application architecture, including frontend structure, backend organization, database models, API communication, and authentication flow.
 
-### Activity 2: Authentication and Role-Based Access
+**Verification:**
 
-**Development Task:** Use Code0 to review and assist with registration, login, JWT authentication, password hashing, and authorization for Admin, Agent, and Customer roles.
+Reviewed the generated architecture analysis and compared its findings against the project source code.
 
-**Verification Evidence:** Capture the Code0 interaction and test authentication and role permissions using all three demo roles.
+### Activity 2: AI Service Response Handling
 
-### Activity 3: Ticket Management and Workflow
+**Development Task:**
 
-**Development Task:** Use Code0 to review and assist with ticket creation, assignment, status management, filtering, and customer-agent messaging.
+Used Code0 to investigate an issue where an external AI provider could return empty or whitespace-only content.
 
-**Verification Evidence:** Capture the Code0 interaction and verify ticket creation, assignment, status updates, and conversations.
+**Changes:**
 
-### Activity 4: AI-Powered Ticket Intelligence
+- Added validation for empty AI responses.
+- Improved response handling for OpenAI-compatible and Anthropic providers.
+- Ensured invalid or empty AI responses trigger the existing demo-mode fallback.
 
-**Development Task:** Use Code0 to review and assist with AI classification, priority detection, sentiment analysis, reply suggestions, conversation summaries, and duplicate-ticket detection.
+**Verification:**
 
-**Verification Evidence:** Capture the Code0 interaction and test the AI functionality, including demo-mode fallback behavior.
+Reviewed the changes and tested empty-response scenarios.
 
-### Activity 5: Testing, Debugging, and Validation
+### Activity 3: AI Controller Validation
 
-**Development Task:** Use Code0 to review application errors, backend APIs, validation, frontend integration, and automated testing.
+**Development Task:**
 
-**Verification Evidence:** Capture the Code0 interaction and verify the automated test results, production build, and application workflows.
+Used Code0 to review and improve AI reply and conversation-summary handling in the backend controller.
 
-**Important:** Add the actual Code0 prompts, changes, screenshots, and verification results before submitting. These descriptions are activity plans, not claims that Code0 independently completed every task.
+**Changes:**
+
+- Added checks to reject empty AI-generated replies.
+- Added checks to reject empty AI-generated summaries.
+- Prevented empty AI results from being saved as successful responses.
+
+**Verification:**
+
+Checked the controller changes and tested the relevant API workflows.
+
+### Activity 4: Automated Regression Testing
+
+**Development Task:**
+
+Used Code0 to help add regression tests for AI provider response handling and fallback behavior.
+
+**Changes:**
+
+- Added tests for empty Anthropic responses.
+- Added tests for whitespace-only OpenAI-compatible responses.
+- Added API-level tests for fallback behavior and persistence.
+
+**Verification:**
+
+Executed the backend test suite and verified the latest result of 26 passing tests and zero failures.
+
+### Activity 5: Debugging and Final Validation
+
+**Development Task:**
+
+Used Code0 to review the AI service implementation, controller changes, test assertions, and error handling.
+
+**Verification:**
+
+Reviewed the generated code changes and validated the application through automated tests and a production frontend build.
+
+**Note:** Code0 assisted with development and review. The generated changes were inspected and tested as part of the development process.
 
 ---
 

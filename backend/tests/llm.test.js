@@ -39,3 +39,24 @@ test('garbage model output (not JSON) also falls back safely', async () => {
   env.aiApiKey = 'sk-test'; globalThis.fetch = reply({ content: [{ type: 'text', text: 'I cannot help with that.' }] });
   assert.equal((await analyzeTicket(ticket)).mode, 'demo');
 });
+
+// Regression: an empty/whitespace-only LLM response used to be treated as a
+// successful result (mode 'llm' with reply ''). It must fall back to demo
+// mode for reply, summary and classification, on both providers.
+test('empty LLM content falls back to demo reply/summary with meaningful text', async () => {
+  env.aiApiKey = 'sk-test'; env.aiProvider = 'anthropic';
+  globalThis.fetch = reply({ content: [{ type: 'text', text: '' }] });
+  const r = await generateReply(ticket, [], 'Priya');
+  assert.equal(r.mode, 'demo'); assert.ok(r.reply.trim().length > 0); assert.match(r.fallbackReason, /unavailable/);
+  const s = await summarizeTicket(ticket, []);
+  assert.equal(s.mode, 'demo'); assert.ok(s.summary.trim().length > 0); assert.match(s.summary, /Issue:/);
+  assert.equal((await analyzeTicket(ticket)).mode, 'demo');
+});
+
+test('whitespace-only LLM content falls back to demo mode (openai shape)', async () => {
+  env.aiApiKey = 'sk-test'; env.aiProvider = 'openai';
+  globalThis.fetch = reply({ choices: [{ message: { content: '  \n\t ' } }] });
+  const r = await generateReply(ticket, [], 'Priya');
+  assert.equal(r.mode, 'demo'); assert.ok(r.reply.trim().length > 0);
+  assert.equal((await summarizeTicket(ticket, [])).mode, 'demo');
+});

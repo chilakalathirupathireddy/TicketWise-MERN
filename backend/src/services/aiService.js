@@ -8,8 +8,12 @@ export const aiStatus = () => ({
 });
 
 // ---------- LLM transport (keys never leave the backend) ----------
+// Returns trimmed text; throws on HTTP errors and on empty/whitespace-only
+// content, so callers fall back to demo mode instead of treating a blank
+// provider response as a successful (empty) result.
 async function callLLM(system, user, maxTokens = 700) {
   const signal = AbortSignal.timeout(20000);
+  let text;
   if (env.aiProvider === 'openai') {
     const r = await fetch(`${env.aiBaseUrl}/chat/completions`, {
       method: 'POST', signal,
@@ -17,15 +21,18 @@ async function callLLM(system, user, maxTokens = 700) {
       body: JSON.stringify({ model: env.aiModel, max_tokens: maxTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
     });
     if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
-    return (await r.json()).choices?.[0]?.message?.content?.trim() || '';
+    text = (await r.json()).choices?.[0]?.message?.content?.trim() || '';
+  } else {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal,
+      headers: { 'Content-Type': 'application/json', 'x-api-key': env.aiApiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: env.aiModel, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
+    });
+    if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
+    text = ((await r.json()).content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
   }
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', signal,
-    headers: { 'Content-Type': 'application/json', 'x-api-key': env.aiApiKey, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env.aiModel, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
-  });
-  if (!r.ok) throw new Error(`LLM HTTP ${r.status}`);
-  return ((await r.json()).content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+  if (!text) throw new Error('LLM returned empty content');
+  return text;
 }
 
 const transcript = (messages = []) => messages.map((m) => `${m.senderRole === 'customer' ? 'Customer' : 'Agent'}: ${m.message}`).join('\n') || '(no replies yet)';
